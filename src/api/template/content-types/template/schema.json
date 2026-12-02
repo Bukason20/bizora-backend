@@ -25,13 +25,13 @@
       "type": "enumeration",
       "required": true,
       "enum": [
-        "fashion",
-        "real-estate",
         "food",
-        "logistics",
+        "agribusiness",
+        "fashion",
         "beauty",
-        "education",
-        "services"
+        "retail",
+        "logistics",
+        "general"
       ]
     },
     "category": {
