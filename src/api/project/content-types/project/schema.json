@@ -22,7 +22,8 @@
     },
     "editToken": {
       "type": "uid",
-      "required": true
+      "required": true,
+      "private": true
     },
     "projectStatus": {
       "type": "enumeration",
