@@ -59,6 +59,9 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
         template: input.template,
         data: input.data,
         whatsapp: input.whatsapp,
+        // Business type (e.g. "catering-events"), for filtering in admin.
+        niche:
+          typeof input.data?.meta?.niche === 'string' ? input.data.meta.niche : undefined,
         ...(input.email ? { email: input.email } : {}),
         editToken,
         projectStatus: 'trial',
