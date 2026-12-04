@@ -43,6 +43,10 @@
     "tags": {
       "type": "json"
     },
+    "isPremium": {
+      "type": "boolean",
+      "default": false
+    },
     "projects": {
       "type": "relation",
       "relation": "oneToMany",
