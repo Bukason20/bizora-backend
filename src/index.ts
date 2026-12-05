@@ -41,6 +41,12 @@ const DESIGNS: { name: string; slug: string; category: string; isPremium: boolea
   { niche: "retail", name: "Fresco", slug: "fresco", category: "grocery", isPremium: true, description: "Grocery-app look: huge store name hero, pastel aisle tiles and a free-delivery meter." },
   { niche: "retail", name: "Pantry", slug: "pantry", category: "grocery", isPremium: true, description: "Bold black and yellow: price sticker hero, aisle marquee and a delivery ticket." },
   { niche: "retail", name: "Mart", slug: "mart", category: "grocery", isPremium: true, description: "Big supermarket feel: red search header, round aisles, last-chance deals timer." },
+  { niche: "general", name: "Tidy", slug: "tidy", category: "repairs", isPremium: false, description: "Clean and calm: a clear price list by service, quick facts and a sticky Book button." },
+  { niche: "general", name: "Crew", slug: "crew", category: "repairs", isPremium: true, description: "Bold teal and yellow: a live 'What do you need?' picker, prices that open up and a booking sheet." },
+  { niche: "general", name: "Frame", slug: "frame", category: "creative", isPremium: false, description: "Gallery first and elegant: a photo strip, filterable portfolio and packages with what's included." },
+  { niche: "general", name: "Aperture", slug: "aperture", category: "creative", isPremium: true, description: "Dark and cinematic: viewfinder slideshow, lightbox gallery and 'Check your date' booking." },
+  { niche: "general", name: "Clarity", slug: "clarity", category: "professional", isPremium: false, description: "Trust first: a credentials card, service cards, clear steps, listings and FAQs." },
+  { niche: "general", name: "Atrium", slug: "atrium", category: "professional", isPremium: true, description: "Navy and gold: principal's card, numbered services, filterable listings and an enquiry sheet." },
 ];
 
 async function seedTemplates(strapi: Core.Strapi) {
