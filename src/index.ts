@@ -29,6 +29,18 @@ const DESIGNS: { name: string; slug: string; category: string; isPremium: boolea
   { niche: "logistics", name: "Convoy", slug: "convoy", category: "moving", isPremium: true, description: "Full-photo hero, a quick quote form and a slider that shows each move's price." },
   { niche: "logistics", name: "Carry", slug: "carry", category: "moving", isPremium: true, description: "Warm and modern: hero slideshow, hexagon cards and price tabs." },
   { niche: "logistics", name: "Settle", slug: "settle", category: "moving", isPremium: true, description: "Quiet and editorial: side index, prices that open up and stacked trust cards." },
+  { niche: "retail", name: "Plug", slug: "plug", category: "gadgets", isPremium: false, description: "Sharp and minimal: category chips, shop by your phone and order each item on WhatsApp." },
+  { niche: "retail", name: "Zenith", slug: "zenith", category: "gadgets", isPremium: true, description: "Clean flagship store: trust bar, hero slider, search and a WhatsApp basket." },
+  { niche: "retail", name: "Pulse", slug: "pulse", category: "gadgets", isPremium: true, description: "Bright blue tech look: category cards, a phone picker and a why-buy-here circle." },
+  { niche: "retail", name: "Onyx", slug: "onyx", category: "gadgets", isPremium: true, description: "Dark and techy: spotlight carousel, bento categories and chat-bubble reviews." },
+  { niche: "retail", name: "Nook", slug: "nook", category: "homeware", isPremium: false, description: "Warm and minimal: room chips, a tidy product grid and clear delivery for big items." },
+  { niche: "retail", name: "Hearth", slug: "hearth", category: "homeware", isPremium: true, description: "Terracotta editorial: a product lineup band, split bestseller cards and bundles." },
+  { niche: "retail", name: "Nest", slug: "nest", category: "homeware", isPremium: true, description: "Cosy and playful: orbiting hero, floating product card and a hand-drawn bundle offer." },
+  { niche: "retail", name: "Kiln", slug: "kiln", category: "homeware", isPremium: true, description: "Dark and terracotta duo: italic serif, rotating badge and answers built from your info." },
+  { niche: "retail", name: "Basket", slug: "basket", category: "grocery", isPremium: false, description: "Fresh and simple: a delivery bar, aisle chips, unit and carton prices and send your list." },
+  { niche: "retail", name: "Fresco", slug: "fresco", category: "grocery", isPremium: true, description: "Grocery-app look: huge store name hero, pastel aisle tiles and a free-delivery meter." },
+  { niche: "retail", name: "Pantry", slug: "pantry", category: "grocery", isPremium: true, description: "Bold black and yellow: price sticker hero, aisle marquee and a delivery ticket." },
+  { niche: "retail", name: "Mart", slug: "mart", category: "grocery", isPremium: true, description: "Big supermarket feel: red search header, round aisles, last-chance deals timer." },
 ];
 
 async function seedTemplates(strapi: Core.Strapi) {
