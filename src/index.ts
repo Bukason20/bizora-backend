@@ -3,7 +3,7 @@ import type { Core } from "@strapi/strapi";
 // Designs that must exist in the Template collection. The seed below only
 // CREATES missing ones (matched by slug) and fills isPremium where it's unset,
 // so edits made in the admin panel are never overwritten.
-const AGRI_DESIGNS: { name: string; slug: string; category: string; isPremium: boolean; description: string }[] = [
+const DESIGNS: { name: string; slug: string; category: string; isPremium: boolean; description: string; niche?: string }[] = [
   { name: "Harvest", slug: "harvest", category: "produce", isPremium: false, description: "Calm and simple: a clear price list, delivery and your farm story." },
   { name: "Mercato", slug: "mercato", category: "produce", isPremium: true, description: "Modern market board: floating menu, photo bento and category filters." },
   { name: "Terroir", slug: "terroir", category: "produce", isPremium: true, description: "Earthy seed-catalogue look with big condensed type and a harvest ticker." },
@@ -16,11 +16,24 @@ const AGRI_DESIGNS: { name: string; slug: string; category: string; isPremium: b
   { name: "Savanna", slug: "savanna", category: "livestock", isPremium: true, description: "Big light type, a growing colour circle and a swipeable product rail." },
   { name: "Ranch", slug: "ranch", category: "livestock", isPremium: true, description: "Diagonal split hero, festive countdown and a scroll-filled process line." },
   { name: "Tide", slug: "tide", category: "livestock", isPremium: true, description: "Dark aquatic look with waves, bubbles and a live / smoked / frozen switch." },
+  // Logistics
+  { niche: "logistics", name: "Relay", slug: "relay", category: "dispatch", isPremium: false, description: "Sharp and minimal: a clean price table, speeds and a sticky book button." },
+  { niche: "logistics", name: "Velo", slug: "velo", category: "dispatch", isPremium: true, description: "App-style: pickup → drop-off box, signpost chips and a route that draws itself." },
+  { niche: "logistics", name: "Dash", slug: "dash", category: "dispatch", isPremium: true, description: "Friendly and bold: skyline hero, spinning route ring and ticket-style prices." },
+  { niche: "logistics", name: "Blitz", slug: "blitz", category: "dispatch", isPremium: true, description: "Urgent courier look: live same-day countdown and a flip-board of prices." },
+  { niche: "logistics", name: "Harbor", slug: "harbor", category: "shipping", isPremium: false, description: "Sharp and minimal: route tabs, a clean rates table and copyable addresses." },
+  { niche: "logistics", name: "Hoist", slug: "hoist", category: "shipping", isPremium: true, description: "Industrial: a swinging container with your name, Air/Sea switch and cost estimator." },
+  { niche: "logistics", name: "Meridian", slug: "meridian", category: "shipping", isPremium: true, description: "Sea-blue and bright: curved hero, route cards and rates that open per country." },
+  { niche: "logistics", name: "Atlas", slug: "atlas", category: "shipping", isPremium: true, description: "Global freight: world map with flight paths, a rate matrix and a rate request form." },
+  { niche: "logistics", name: "Haven", slug: "haven", category: "moving", isPremium: false, description: "Warm and minimal: starting prices, what's included and a big quote button." },
+  { niche: "logistics", name: "Convoy", slug: "convoy", category: "moving", isPremium: true, description: "Full-photo hero, a quick quote form and a slider that shows each move's price." },
+  { niche: "logistics", name: "Carry", slug: "carry", category: "moving", isPremium: true, description: "Warm and modern: hero slideshow, hexagon cards and price tabs." },
+  { niche: "logistics", name: "Settle", slug: "settle", category: "moving", isPremium: true, description: "Quiet and editorial: side index, prices that open up and stacked trust cards." },
 ];
 
 async function seedTemplates(strapi: Core.Strapi) {
   const uid = "api::template.template";
-  for (const t of AGRI_DESIGNS) {
+  for (const t of DESIGNS) {
     try {
       const existing = await strapi.documents(uid).findFirst({ filters: { slug: t.slug } });
       if (existing) {
@@ -30,7 +43,7 @@ async function seedTemplates(strapi: Core.Strapi) {
         continue;
       }
       await strapi.documents(uid).create({
-        data: { ...t, niche: "agribusiness", tags: ["agribusiness", t.category] } as never,
+        data: { ...t, niche: t.niche ?? "agribusiness", tags: [t.niche ?? "agribusiness", t.category] } as never,
         status: "published",
       });
       strapi.log.info(`[seed] created template "${t.slug}"`);
