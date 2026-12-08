@@ -47,6 +47,21 @@ const DESIGNS: { name: string; slug: string; category: string; isPremium: boolea
   { niche: "general", name: "Aperture", slug: "aperture", category: "creative", isPremium: true, description: "Dark and cinematic: viewfinder slideshow, lightbox gallery and 'Check your date' booking." },
   { niche: "general", name: "Clarity", slug: "clarity", category: "professional", isPremium: false, description: "Trust first: a credentials card, service cards, clear steps, listings and FAQs." },
   { niche: "general", name: "Atrium", slug: "atrium", category: "professional", isPremium: true, description: "Navy and gold: principal's card, numbered services, filterable listings and an enquiry sheet." },
+  { niche: "beauty", name: "Parlour", slug: "parlour", category: "salon", isPremium: false, description: "Calm and classic: sand split hero, a dotted price menu under script headings and clear booking rules." },
+  { niche: "beauty", name: "Mane", slug: "mane", category: "salon", isPremium: true, description: "Blush and espresso: giant two-tone headline, photo category cards and a drag-to-compare before & after." },
+  { niche: "beauty", name: "Fade", slug: "fade", category: "salon", isPremium: true, description: "Monochrome barbershop: classic serif, moving barber-pole stripe, black price board and the crew." },
+  { niche: "beauty", name: "Strand", slug: "strand", category: "salon", isPremium: true, description: "Quiet stone and taupe: huge thin name, treatments that reveal prices and a pick-your-day booking strip." },
+  { niche: "beauty", name: "Crown", slug: "crown", category: "salon", isPremium: true, description: "Warm cocoa and cherry: floating service cards, a real booking calendar and a 'We'll call you' card." },
+  { niche: "beauty", name: "Canvas", slug: "canvas", category: "makeup", isPremium: false, description: "Soft ivory and nude: arched portrait, occasion tabs that filter packages and simple booking terms." },
+  { niche: "beauty", name: "Gloss", slug: "gloss", category: "makeup", isPremium: true, description: "Bold coral gradient: floating occasion tags, serif service marquee and a full-screen portfolio." },
+  { niche: "beauty", name: "Sable", slug: "sable", category: "makeup", isPremium: true, description: "Black and silver glam: chrome quick-nav buttons, circular service portraits and a 'Book with me' finale." },
+  { niche: "beauty", name: "Veil", slug: "veil", category: "makeup", isPremium: true, description: "Bridal editorial: script over tall capitals and a wedding planner that counts down and shows when to book." },
+  { niche: "beauty", name: "Gilded", slug: "gilded", category: "makeup", isPremium: true, description: "Espresso and gold: overlapping about cards, a years collage, a luxury menu and a classes panel." },
+  { niche: "beauty", name: "Polish", slug: "polish", category: "nails", isPremium: false, description: "Soft and clean: rounded hero card, menu with add-on chips and a clear 'before you book' box." },
+  { niche: "beauty", name: "Lacquer", slug: "lacquer", category: "nails", isPremium: true, description: "Black and tan luxury: tall capitals, experience cards and a shade picker that goes into the booking." },
+  { niche: "beauty", name: "Mood", slug: "mood", category: "nails", isPremium: true, description: "Playful pastels: skewed photo strips, mood cards that filter the menu, hearts and inspiration gallery." },
+  { niche: "beauty", name: "Tips", slug: "tips", category: "nails", isPremium: true, description: "Chrome and holographic: a 3-step set builder with extras, nail counter and a running estimate." },
+  { niche: "beauty", name: "Petal", slug: "petal", category: "nails", isPremium: true, description: "Dreamy blush and blue: giant rounded hero, drifting gallery, soft booking FAQs and sticky-note reviews." },
 ];
 
 async function seedTemplates(strapi: Core.Strapi) {
