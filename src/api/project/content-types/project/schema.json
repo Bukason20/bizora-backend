@@ -33,6 +33,7 @@
         "pending",
         "trial",
         "active",
+        "free",
         "expired"
       ]
     },

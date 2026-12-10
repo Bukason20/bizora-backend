@@ -3,7 +3,7 @@
  *
  * Locks down the public Project API:
  *  - editToken is private (schema) and never returned except once, on create
- *  - create always starts a 7-day trial; clients can't set themselves "active"
+ *  - create always starts a 10-day trial; clients can't set themselves "active"
  *  - public listing only works for a single slug (no dumping every customer)
  *  - update/delete require a logged-in admin user (the Bizora dashboard)
  *  - owners edit their own site through /project-owner/* with their token
@@ -13,7 +13,7 @@ import crypto from 'node:crypto';
 import { factories } from '@strapi/strapi';
 
 const UID = 'api::project.project';
-const TRIAL_DAYS = 7;
+const TRIAL_DAYS = 10;
 
 function isSingleSlugQuery(filters: unknown): boolean {
   if (!filters || typeof filters !== 'object') return false;
