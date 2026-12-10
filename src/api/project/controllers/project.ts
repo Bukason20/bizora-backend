@@ -3,7 +3,10 @@
  *
  * Locks down the public Project API:
  *  - editToken is private (schema) and never returned except once, on create
- *  - create always starts a 10-day trial; clients can't set themselves "active"
+ *  - create always starts a 10-day trial (15 with a valid referral code);
+ *    clients can't set themselves "active"
+ *  - when an admin first sets a site "active", firstPaidAt is stamped (it
+ *    decides referral earnings) and the plan defaults to monthly
  *  - public listing only works for a single slug (no dumping every customer)
  *  - update/delete require a logged-in admin user (the Bizora dashboard)
  *  - owners edit their own site through /project-owner/* with their token
@@ -11,6 +14,7 @@
 
 import crypto from 'node:crypto';
 import { factories } from '@strapi/strapi';
+import { EXTRA_TRIAL_DAYS, normalizeWhatsapp, cleanCode, validCode } from '../../referrer/rewards';
 
 const UID = 'api::project.project';
 const TRIAL_DAYS = 10;
@@ -49,7 +53,18 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
   async create(ctx) {
     const input = ((ctx.request as any).body?.data ?? {}) as Record<string, any>;
     const now = new Date();
-    const ends = new Date(now.getTime() + TRIAL_DAYS * 24 * 60 * 60 * 1000);
+
+    // Referral: a known, unblocked code that isn't the owner's own number.
+    let referralCode: string | undefined;
+    const code = cleanCode(input.referralCode);
+    if (validCode(code)) {
+      const ref = await strapi.documents('api::referrer.referrer').findFirst({ filters: { code } });
+      if (ref && !ref.blocked && normalizeWhatsapp(ref.whatsapp) !== normalizeWhatsapp(input.whatsapp)) {
+        referralCode = ref.code;
+      }
+    }
+    const days = TRIAL_DAYS + (referralCode ? EXTRA_TRIAL_DAYS : 0);
+    const ends = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
     const editToken = crypto.randomBytes(16).toString('hex');
 
     const doc = await strapi.documents(UID).create({
@@ -65,6 +80,7 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
         ...(input.email ? { email: input.email } : {}),
         editToken,
         projectStatus: 'trial',
+        ...(referralCode ? { referralCode } : {}),
         trialStartsAt: now.toISOString(),
         trialEndsAt: ends.toISOString(),
       } as any,
@@ -78,6 +94,15 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
 
   async update(ctx) {
     if (!ctx.state.user) return ctx.forbidden();
+    const body = (ctx.request as any).body ?? {};
+    const data = (body.data ?? {}) as Record<string, any>;
+    if (data.projectStatus === 'active') {
+      const { id } = ctx.params as Record<string, string>;
+      const doc = await strapi.documents(UID).findOne({ documentId: id });
+      if (doc && !(doc as any).firstPaidAt) data.firstPaidAt = new Date().toISOString();
+      if (doc && !data.plan && !(doc as any).plan) data.plan = 'monthly';
+      body.data = data;
+    }
     return super.update(ctx);
   },
 

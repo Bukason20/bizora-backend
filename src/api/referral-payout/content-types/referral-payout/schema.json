@@ -1,0 +1,25 @@
+{
+  "kind": "collectionType",
+  "collectionName": "referral_payouts",
+  "info": {
+    "singularName": "referral-payout",
+    "pluralName": "referral-payouts",
+    "displayName": "Referral payout",
+    "description": "Money paid out to a referrer"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "referrer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::referrer.referrer",
+      "inversedBy": "payouts"
+    },
+    "amount": { "type": "integer", "required": true },
+    "paidAt": { "type": "datetime" },
+    "note": { "type": "string" }
+  }
+}

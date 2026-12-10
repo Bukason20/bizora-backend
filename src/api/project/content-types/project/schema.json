@@ -68,6 +68,19 @@
     },
     "niche": {
       "type": "string"
+    },
+    "referralCode": {
+      "type": "string"
+    },
+    "plan": {
+      "type": "enumeration",
+      "enum": [
+        "monthly",
+        "yearly"
+      ]
+    },
+    "firstPaidAt": {
+      "type": "datetime"
     }
   }
 }
