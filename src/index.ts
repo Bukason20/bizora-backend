@@ -1,20 +1,148 @@
-// import type { Core } from '@strapi/strapi';
+import type { Core } from "@strapi/strapi";
+
+// Designs that must exist in the Template collection. The seed below only
+// CREATES missing ones (matched by slug) and fills isPremium where it's unset,
+// so edits made in the admin panel are never overwritten.
+const DESIGNS: { name: string; slug: string; category: string; isPremium: boolean; description: string; niche?: string }[] = [
+  { name: "Harvest", slug: "harvest", category: "produce", isPremium: false, description: "Calm and simple: a clear price list, delivery and your farm story." },
+  { name: "Mercato", slug: "mercato", category: "produce", isPremium: true, description: "Modern market board: floating menu, photo bento and category filters." },
+  { name: "Terroir", slug: "terroir", category: "produce", isPremium: true, description: "Earthy seed-catalogue look with big condensed type and a harvest ticker." },
+  { name: "Verdant", slug: "verdant", category: "produce", isPremium: true, description: "Editorial deep green with stacking product cards and serif accents." },
+  { name: "Coop", slug: "coop", category: "poultry", isPremium: false, description: "Bright and simple: next-batch strip, product cards and pre-orders." },
+  { name: "Meadow", slug: "meadow", category: "poultry", isPremium: true, description: "Full-photo hero, yellow buttons, live counters and a photo mosaic." },
+  { name: "Heritage", slug: "heritage", category: "poultry", isPremium: true, description: "Classic family farm: slideshow hero, engraved capitals and a price list." },
+  { name: "Yolk", slug: "yolk", category: "poultry", isPremium: true, description: "Playful and bold: egg-shaped photos, a batch ticket and tilting cards." },
+  { name: "Pond", slug: "pond", category: "livestock", isPremium: false, description: "Clean and calm, with a sticky order bar on phones." },
+  { name: "Savanna", slug: "savanna", category: "livestock", isPremium: true, description: "Big light type, a growing colour circle and a swipeable product rail." },
+  { name: "Ranch", slug: "ranch", category: "livestock", isPremium: true, description: "Diagonal split hero, festive countdown and a scroll-filled process line." },
+  { name: "Tide", slug: "tide", category: "livestock", isPremium: true, description: "Dark aquatic look with waves, bubbles and a live / smoked / frozen switch." },
+  // Logistics
+  { niche: "logistics", name: "Relay", slug: "relay", category: "dispatch", isPremium: false, description: "Sharp and minimal: a clean price table, speeds and a sticky book button." },
+  { niche: "logistics", name: "Velo", slug: "velo", category: "dispatch", isPremium: true, description: "App-style: pickup → drop-off box, signpost chips and a route that draws itself." },
+  { niche: "logistics", name: "Dash", slug: "dash", category: "dispatch", isPremium: true, description: "Friendly and bold: skyline hero, spinning route ring and ticket-style prices." },
+  { niche: "logistics", name: "Blitz", slug: "blitz", category: "dispatch", isPremium: true, description: "Urgent courier look: live same-day countdown and a flip-board of prices." },
+  { niche: "logistics", name: "Harbor", slug: "harbor", category: "shipping", isPremium: false, description: "Sharp and minimal: route tabs, a clean rates table and copyable addresses." },
+  { niche: "logistics", name: "Hoist", slug: "hoist", category: "shipping", isPremium: true, description: "Industrial: a swinging container with your name, Air/Sea switch and cost estimator." },
+  { niche: "logistics", name: "Meridian", slug: "meridian", category: "shipping", isPremium: true, description: "Sea-blue and bright: curved hero, route cards and rates that open per country." },
+  { niche: "logistics", name: "Atlas", slug: "atlas", category: "shipping", isPremium: true, description: "Global freight: world map with flight paths, a rate matrix and a rate request form." },
+  { niche: "logistics", name: "Haven", slug: "haven", category: "moving", isPremium: false, description: "Warm and minimal: starting prices, what's included and a big quote button." },
+  { niche: "logistics", name: "Convoy", slug: "convoy", category: "moving", isPremium: true, description: "Full-photo hero, a quick quote form and a slider that shows each move's price." },
+  { niche: "logistics", name: "Carry", slug: "carry", category: "moving", isPremium: true, description: "Warm and modern: hero slideshow, hexagon cards and price tabs." },
+  { niche: "logistics", name: "Settle", slug: "settle", category: "moving", isPremium: true, description: "Quiet and editorial: side index, prices that open up and stacked trust cards." },
+  { niche: "retail", name: "Plug", slug: "plug", category: "gadgets", isPremium: false, description: "Sharp and minimal: category chips, shop by your phone and order each item on WhatsApp." },
+  { niche: "retail", name: "Zenith", slug: "zenith", category: "gadgets", isPremium: true, description: "Clean flagship store: trust bar, hero slider, search and a WhatsApp basket." },
+  { niche: "retail", name: "Pulse", slug: "pulse", category: "gadgets", isPremium: true, description: "Bright blue tech look: category cards, a phone picker and a why-buy-here circle." },
+  { niche: "retail", name: "Onyx", slug: "onyx", category: "gadgets", isPremium: true, description: "Dark and techy: spotlight carousel, bento categories and chat-bubble reviews." },
+  { niche: "retail", name: "Nook", slug: "nook", category: "homeware", isPremium: false, description: "Warm and minimal: room chips, a tidy product grid and clear delivery for big items." },
+  { niche: "retail", name: "Hearth", slug: "hearth", category: "homeware", isPremium: true, description: "Terracotta editorial: a product lineup band, split bestseller cards and bundles." },
+  { niche: "retail", name: "Nest", slug: "nest", category: "homeware", isPremium: true, description: "Cosy and playful: orbiting hero, floating product card and a hand-drawn bundle offer." },
+  { niche: "retail", name: "Kiln", slug: "kiln", category: "homeware", isPremium: true, description: "Dark and terracotta duo: italic serif, rotating badge and answers built from your info." },
+  { niche: "retail", name: "Basket", slug: "basket", category: "grocery", isPremium: false, description: "Fresh and simple: a delivery bar, aisle chips, unit and carton prices and send your list." },
+  { niche: "retail", name: "Fresco", slug: "fresco", category: "grocery", isPremium: true, description: "Grocery-app look: huge store name hero, pastel aisle tiles and a free-delivery meter." },
+  { niche: "retail", name: "Pantry", slug: "pantry", category: "grocery", isPremium: true, description: "Bold black and yellow: price sticker hero, aisle marquee and a delivery ticket." },
+  { niche: "retail", name: "Mart", slug: "mart", category: "grocery", isPremium: true, description: "Big supermarket feel: red search header, round aisles, last-chance deals timer." },
+  { niche: "general", name: "Tidy", slug: "tidy", category: "repairs", isPremium: false, description: "Clean and calm: a clear price list by service, quick facts and a sticky Book button." },
+  { niche: "general", name: "Crew", slug: "crew", category: "repairs", isPremium: true, description: "Bold teal and yellow: a live 'What do you need?' picker, prices that open up and a booking sheet." },
+  { niche: "general", name: "Frame", slug: "frame", category: "creative", isPremium: false, description: "Gallery first and elegant: a photo strip, filterable portfolio and packages with what's included." },
+  { niche: "general", name: "Aperture", slug: "aperture", category: "creative", isPremium: true, description: "Dark and cinematic: viewfinder slideshow, lightbox gallery and 'Check your date' booking." },
+  { niche: "general", name: "Clarity", slug: "clarity", category: "professional", isPremium: false, description: "Trust first: a credentials card, service cards, clear steps, listings and FAQs." },
+  { niche: "general", name: "Atrium", slug: "atrium", category: "professional", isPremium: true, description: "Navy and gold: principal's card, numbered services, filterable listings and an enquiry sheet." },
+  { niche: "beauty", name: "Parlour", slug: "parlour", category: "salon", isPremium: false, description: "Calm and classic: sand split hero, a dotted price menu under script headings and clear booking rules." },
+  { niche: "beauty", name: "Mane", slug: "mane", category: "salon", isPremium: true, description: "Blush and espresso: giant two-tone headline, photo category cards and a drag-to-compare before & after." },
+  { niche: "beauty", name: "Fade", slug: "fade", category: "salon", isPremium: true, description: "Monochrome barbershop: classic serif, moving barber-pole stripe, black price board and the crew." },
+  { niche: "beauty", name: "Strand", slug: "strand", category: "salon", isPremium: true, description: "Quiet stone and taupe: huge thin name, treatments that reveal prices and a pick-your-day booking strip." },
+  { niche: "beauty", name: "Crown", slug: "crown", category: "salon", isPremium: true, description: "Warm cocoa and cherry: floating service cards, a real booking calendar and a 'We'll call you' card." },
+  { niche: "beauty", name: "Canvas", slug: "canvas", category: "makeup", isPremium: false, description: "Soft ivory and nude: arched portrait, occasion tabs that filter packages and simple booking terms." },
+  { niche: "beauty", name: "Gloss", slug: "gloss", category: "makeup", isPremium: true, description: "Bold coral gradient: floating occasion tags, serif service marquee and a full-screen portfolio." },
+  { niche: "beauty", name: "Sable", slug: "sable", category: "makeup", isPremium: true, description: "Black and silver glam: chrome quick-nav buttons, circular service portraits and a 'Book with me' finale." },
+  { niche: "beauty", name: "Veil", slug: "veil", category: "makeup", isPremium: true, description: "Bridal editorial: script over tall capitals and a wedding planner that counts down and shows when to book." },
+  { niche: "beauty", name: "Gilded", slug: "gilded", category: "makeup", isPremium: true, description: "Espresso and gold: overlapping about cards, a years collage, a luxury menu and a classes panel." },
+  { niche: "beauty", name: "Polish", slug: "polish", category: "nails", isPremium: false, description: "Soft and clean: rounded hero card, menu with add-on chips and a clear 'before you book' box." },
+  { niche: "beauty", name: "Lacquer", slug: "lacquer", category: "nails", isPremium: true, description: "Black and tan luxury: tall capitals, experience cards and a shade picker that goes into the booking." },
+  { niche: "beauty", name: "Mood", slug: "mood", category: "nails", isPremium: true, description: "Playful pastels: skewed photo strips, mood cards that filter the menu, hearts and inspiration gallery." },
+  { niche: "beauty", name: "Tips", slug: "tips", category: "nails", isPremium: true, description: "Chrome and holographic: a 3-step set builder with extras, nail counter and a running estimate." },
+  { niche: "beauty", name: "Petal", slug: "petal", category: "nails", isPremium: true, description: "Dreamy blush and blue: giant rounded hero, drifting gallery, soft booking FAQs and sticky-note reviews." },
+];
+
+async function seedTemplates(strapi: Core.Strapi) {
+  const uid = "api::template.template";
+  for (const t of DESIGNS) {
+    try {
+      const existing = await strapi.documents(uid).findFirst({ filters: { slug: t.slug } });
+      if (existing) {
+        if ((existing as { isPremium?: boolean | null }).isPremium == null) {
+          await strapi.documents(uid).update({ documentId: existing.documentId, data: { isPremium: t.isPremium } as never, status: "published" });
+        }
+        continue;
+      }
+      await strapi.documents(uid).create({
+        data: { ...t, niche: t.niche ?? "agribusiness", tags: [t.niche ?? "agribusiness", t.category] } as never,
+        status: "published",
+      });
+      strapi.log.info(`[seed] created template "${t.slug}"`);
+    } catch (err) {
+      strapi.log.warn(`[seed] could not seed template "${t.slug}": ${(err as Error).message}`);
+    }
+  }
+}
+
+/**
+ * Permissions the site needs, switched on at startup so a fresh database
+ * (e.g. a new Railway Postgres) works without clicking through
+ * Settings → Users & Permissions. Only adds what's missing; never removes
+ * anything set by hand. Controllers still do their own checks (e.g. project
+ * find hides other people's sites, update needs an admin login).
+ */
+const PERMISSIONS: Record<"public" | "authenticated", string[]> = {
+  public: [
+    "api::template.template.find",
+    "api::template.template.findOne",
+    "api::project.project.find",
+    "api::project.project.create",
+    "api::feedback.feedback.create",
+    "plugin::upload.content-api.upload",
+  ],
+  authenticated: [
+    "api::template.template.find",
+    "api::template.template.findOne",
+    "api::template.template.create",
+    "api::template.template.update",
+    "api::template.template.delete",
+    "api::project.project.find",
+    "api::project.project.findOne",
+    "api::project.project.create",
+    "api::project.project.update",
+    "api::project.project.delete",
+    "api::feedback.feedback.find",
+    "api::feedback.feedback.findOne",
+    "api::feedback.feedback.create",
+    "api::feedback.feedback.delete",
+    "plugin::upload.content-api.upload",
+    "plugin::users-permissions.user.me",
+  ],
+};
+
+async function ensurePermissions(strapi: Core.Strapi) {
+  for (const [type, actions] of Object.entries(PERMISSIONS)) {
+    const role = await strapi.db.query("plugin::users-permissions.role").findOne({ where: { type } });
+    if (!role) continue;
+    const existing = await strapi.db
+      .query("plugin::users-permissions.permission")
+      .findMany({ where: { role: role.id }, select: ["action"] });
+    const have = new Set(existing.map((p: { action: string }) => p.action));
+    for (const action of actions) {
+      if (have.has(action)) continue;
+      await strapi.db.query("plugin::users-permissions.permission").create({ data: { action, role: role.id } });
+      strapi.log.info(`[permissions] ${type}: allowed ${action}`);
+    }
+  }
+}
 
 export default {
-  /**
-   * An asynchronous register function that runs before
-   * your application is initialized.
-   *
-   * This gives you an opportunity to extend code.
-   */
   register(/* { strapi }: { strapi: Core.Strapi } */) {},
 
-  /**
-   * An asynchronous bootstrap function that runs before
-   * your application gets started.
-   *
-   * This gives you an opportunity to set up your data model,
-   * run jobs, or perform some special logic.
-   */
-  bootstrap(/* { strapi }: { strapi: Core.Strapi } */) {},
+  async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    await ensurePermissions(strapi);
+    await seedTemplates(strapi);
+  },
 };

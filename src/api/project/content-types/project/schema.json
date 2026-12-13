@@ -22,7 +22,8 @@
     },
     "editToken": {
       "type": "uid",
-      "required": true
+      "required": true,
+      "private": true
     },
     "projectStatus": {
       "type": "enumeration",
@@ -32,6 +33,7 @@
         "pending",
         "trial",
         "active",
+        "free",
         "expired"
       ]
     },
@@ -63,6 +65,22 @@
     },
     "email": {
       "type": "email"
+    },
+    "niche": {
+      "type": "string"
+    },
+    "referralCode": {
+      "type": "string"
+    },
+    "plan": {
+      "type": "enumeration",
+      "enum": [
+        "monthly",
+        "yearly"
+      ]
+    },
+    "firstPaidAt": {
+      "type": "datetime"
     }
   }
 }
