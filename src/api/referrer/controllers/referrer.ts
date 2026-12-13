@@ -19,6 +19,12 @@ const PAYOUT = 'api::referral-payout.referral-payout';
 
 type Ref = Record<string, any>;
 
+// Strapi's generated types (types/generated) don't know these content types
+// until `strapi develop` regenerates them, and the build fails on that. Going
+// through `docs()` keeps the build green either way.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const docs = (strapi: any, uid: string): any => strapi.documents(uid);
+
 function shortText(v: unknown, max = 80): string | undefined {
   const s = typeof v === 'string' ? v.trim().slice(0, max) : '';
   return s || undefined;
@@ -47,14 +53,14 @@ function liveStatus(p: Ref): string {
 const earningOf = (p: Ref) => (p.firstPaidAt ? (p.plan === 'yearly' ? REWARD.yearly : REWARD.monthly) : 0);
 
 async function summary(strapi: any, ref: Ref, withToken = false) {
-  const projects: Ref[] = await strapi.documents(PROJECT).findMany({
+  const projects: Ref[] = await docs(strapi, PROJECT).findMany({
     filters: { referralCode: ref.code },
     fields: ['businessName', 'slug', 'projectStatus', 'trialEndsAt', 'plan', 'firstPaidAt', 'createdAt'],
     sort: 'createdAt:desc',
     status: 'published',
     limit: 500,
   });
-  const payouts: Ref[] = await strapi.documents(PAYOUT).findMany({
+  const payouts: Ref[] = await docs(strapi, PAYOUT).findMany({
     filters: { referrer: { documentId: ref.documentId } },
     fields: ['amount', 'paidAt', 'note', 'createdAt'],
     sort: 'createdAt:desc',
@@ -98,20 +104,20 @@ async function summary(strapi: any, ref: Ref, withToken = false) {
 
 async function byToken(strapi: any, token: unknown): Promise<Ref | null> {
   if (typeof token !== 'string' || token.length < 20) return null;
-  return strapi.documents(UID).findFirst({ filters: { token } as any });
+  return docs(strapi, UID).findFirst({ filters: { token } as any });
 }
 
 async function uniqueCode(strapi: any, base: string): Promise<string> {
   const stem = (base.replace(/[^A-Z]/g, '').slice(0, 8) || 'BIZ').padEnd(3, 'X');
   for (let i = 0; i < 20; i++) {
     const code = `${stem}${Math.floor(10 + Math.random() * 990)}`;
-    const taken = await strapi.documents(UID).findFirst({ filters: { code } });
+    const taken = await docs(strapi, UID).findFirst({ filters: { code } });
     if (!taken && validCode(code)) return code;
   }
   return `BIZ${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 }
 
-export default factories.createCoreController(UID, ({ strapi }) => ({
+export default factories.createCoreController(UID as any, ({ strapi }) => ({
   // POST /api/referrers/join  { name, whatsapp, code?, bankName?, accountNumber?, accountName? }
   async join(ctx) {
     const body = ((ctx.request as any).body ?? {}) as Record<string, unknown>;
@@ -120,7 +126,7 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
     if (!name || name.length < 2) return ctx.badRequest('Please enter your name');
     if (whatsapp.length < 12 || whatsapp.length > 13) return ctx.badRequest('Please enter a full WhatsApp number');
 
-    const existing = await strapi.documents(UID).findFirst({ filters: { whatsapp } });
+    const existing = await docs(strapi, UID).findFirst({ filters: { whatsapp } });
     if (existing) {
       return ctx.conflict(
         `This WhatsApp number already has a referral code (${existing.code}). Open your dashboard link, or WhatsApp Bizora to get it again.`,
@@ -130,14 +136,14 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
     let code = cleanCode(body.code);
     if (code) {
       if (!validCode(code)) return ctx.badRequest('Codes are 4 to 16 letters or numbers');
-      const taken = await strapi.documents(UID).findFirst({ filters: { code } });
+      const taken = await docs(strapi, UID).findFirst({ filters: { code } });
       if (taken) return ctx.conflict('That code is taken. Try another one.');
     } else {
       code = await uniqueCode(strapi, cleanCode(name));
     }
 
     const token = crypto.randomBytes(24).toString('hex');
-    const ref = await strapi.documents(UID).create({
+    const ref = await docs(strapi, UID).create({
       data: {
         name,
         whatsapp,
@@ -157,7 +163,7 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
   async lookup(ctx) {
     const code = cleanCode((ctx.params as any).code);
     if (!validCode(code)) return ctx.notFound();
-    const ref = await strapi.documents(UID).findFirst({ filters: { code } });
+    const ref = await docs(strapi, UID).findFirst({ filters: { code } });
     if (!ref || ref.blocked) return ctx.notFound();
     ctx.body = { data: { code: ref.code, name: String(ref.name).split(/\s+/)[0] } };
   },
@@ -166,9 +172,9 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
   async click(ctx) {
     const code = cleanCode(((ctx.request as any).body ?? {}).code);
     if (validCode(code)) {
-      const ref = await strapi.documents(UID).findFirst({ filters: { code } });
+      const ref = await docs(strapi, UID).findFirst({ filters: { code } });
       if (ref && !ref.blocked) {
-        await strapi.documents(UID).update({
+        await docs(strapi, UID).update({
           documentId: ref.documentId,
           data: { clicks: (ref.clicks ?? 0) + 1 } as any,
         });
@@ -189,7 +195,7 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
     const body = ((ctx.request as any).body ?? {}) as Record<string, unknown>;
     const ref = await byToken(strapi, body.token);
     if (!ref) return ctx.unauthorized('This dashboard link is not valid');
-    const updated = await strapi.documents(UID).update({
+    const updated = await docs(strapi, UID).update({
       documentId: ref.documentId,
       data: {
         bankName: shortText(body.bankName, 60) ?? null,
@@ -203,7 +209,7 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
   // GET /api/referrers/admin
   async adminList(ctx) {
     if (!(await isAdmin(strapi, ctx))) return ctx.unauthorized();
-    const refs: Ref[] = await strapi.documents(UID).findMany({ sort: 'createdAt:desc', limit: 1000 });
+    const refs: Ref[] = await docs(strapi, UID).findMany({ sort: 'createdAt:desc', limit: 1000 });
     ctx.body = { data: await Promise.all(refs.map((r) => summary(strapi, r, true))) };
   },
 
@@ -214,9 +220,9 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
     const body = ((ctx.request as any).body ?? {}) as Record<string, unknown>;
     const amount = Math.round(Number(body.amount));
     if (!amount || amount <= 0) return ctx.badRequest('Enter the amount you paid');
-    const ref = await strapi.documents(UID).findOne({ documentId });
+    const ref = await docs(strapi, UID).findOne({ documentId });
     if (!ref) return ctx.notFound();
-    await strapi.documents(PAYOUT).create({
+    await docs(strapi, PAYOUT).create({
       data: { referrer: documentId, amount, paidAt: new Date().toISOString(), note: shortText(body.note, 120) } as any,
     });
     ctx.body = { data: await summary(strapi, ref, true) };
@@ -227,7 +233,7 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
     if (!(await isAdmin(strapi, ctx))) return ctx.unauthorized();
     const { documentId } = ctx.params as Record<string, string>;
     const body = ((ctx.request as any).body ?? {}) as Record<string, unknown>;
-    const updated = await strapi.documents(UID).update({
+    const updated = await docs(strapi, UID).update({
       documentId,
       data: { blocked: Boolean(body.blocked) } as any,
     });

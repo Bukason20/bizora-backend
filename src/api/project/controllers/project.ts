@@ -58,7 +58,7 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
     let referralCode: string | undefined;
     const code = cleanCode(input.referralCode);
     if (validCode(code)) {
-      const ref = await strapi.documents('api::referrer.referrer').findFirst({ filters: { code } });
+      const ref: any = await (strapi as any).documents('api::referrer.referrer').findFirst({ filters: { code } });
       if (ref && !ref.blocked && normalizeWhatsapp(ref.whatsapp) !== normalizeWhatsapp(input.whatsapp)) {
         referralCode = ref.code;
       }
