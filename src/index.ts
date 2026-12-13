@@ -4,6 +4,38 @@ import type { Core } from "@strapi/strapi";
 // CREATES missing ones (matched by slug) and fills isPremium where it's unset,
 // so edits made in the admin panel are never overwritten.
 const DESIGNS: { name: string; slug: string; category: string; isPremium: boolean; description: string; niche?: string }[] = [
+  // Fashion: wigs
+  { niche: "fashion", name: "The Crown", slug: "velour", category: "wigs", isPremium: false, description: "Warm cream editorial: bold serif headline, asymmetric split hero and a clean product grid." },
+  { niche: "fashion", name: "The Statement", slug: "noir", category: "wigs", isPremium: true, description: "High-fashion and stark: white page, black uppercase type and tight, bold layouts." },
+  { niche: "fashion", name: "The Editor", slug: "noir-luxe", category: "wigs", isPremium: true, description: "Couture magazine in cream and charcoal: sharp type, a swipeable lookbook and gold accents." },
+  { niche: "fashion", name: "The Bloom", slug: "velvet-rose", category: "wigs", isPremium: true, description: "Warm and feminine: blush tones, rounded cards and a soft product carousel." },
+  // Fashion: boutique
+  { niche: "fashion", name: "Eclat", slug: "eclat", category: "boutique", isPremium: false, description: "The curator: light and airy, new arrivals up front and order each piece on WhatsApp." },
+  { niche: "fashion", name: "Maison", slug: "maison", category: "boutique", isPremium: true, description: "The atelier: warm linen tones, elegant serif and a boutique-style collection layout." },
+  { niche: "fashion", name: "Vivace", slug: "vivace", category: "boutique", isPremium: true, description: "The statement maker: black and off-white, big confident type and bold product tiles." },
+  // Food: restaurant
+  { niche: "food", name: "Savor", slug: "savor", category: "restaurant", isPremium: false, description: "Light and classic: serif headings, menu highlights, opening hours and order on WhatsApp." },
+  { niche: "food", name: "Crave", slug: "crave", category: "restaurant", isPremium: true, description: "Dark and moody: black backdrop, big serif headlines and a full menu that makes food pop." },
+  { niche: "food", name: "Bistro", slug: "bistro", category: "restaurant", isPremium: true, description: "Warm café feel: beige tones, serif headings and a simple, readable menu." },
+  { niche: "food", name: "Ember", slug: "ember", category: "restaurant", isPremium: true, description: "Dark grill-house look with serif accents and the menu grouped by category." },
+  { niche: "food", name: "Flavor", slug: "flavor", category: "restaurant", isPremium: true, description: "Warm cream and brown with menu categories to tab through and clear prices." },
+  { niche: "food", name: "Zest", slug: "zest", category: "restaurant", isPremium: true, description: "The bold bite: street-food energy, punchy colour blocks and oversized type." },
+  // Food: bakery
+  { niche: "food", name: "Crust", slug: "crust", category: "bakery", isPremium: false, description: "Rustic bakery tones with your cakes and pastries filterable by category." },
+  { niche: "food", name: "Glaze", slug: "glaze", category: "bakery", isPremium: true, description: "Bright and clean white with a filterable menu that lets the bakes do the talking." },
+  { niche: "food", name: "Confection", slug: "confection", category: "bakery", isPremium: true, description: "Elegant cream and serif, with a neat initials logo if you don't have one yet." },
+  { niche: "food", name: "Creme", slug: "creme", category: "bakery", isPremium: true, description: "The patisserie: soft luxury in cream and blush with an elegant serif." },
+  { niche: "food", name: "Bloom", slug: "bloom", category: "bakery", isPremium: true, description: "The sweet corner: romantic blush and rose tones with rounded, friendly cards." },
+  { niche: "food", name: "Knead", slug: "knead", category: "bakery", isPremium: true, description: "Modern and crisp: grotesk type on off-white and a full menu page." },
+  // Beauty: skincare
+  { niche: "beauty", name: "Lumiere", slug: "lumiere", category: "skincare", isPremium: false, description: "Minimal white and grey that puts your products front and centre." },
+  { niche: "beauty", name: "Aura", slug: "aura", category: "skincare", isPremium: true, description: "Magazine-style beige layout with best sellers up top and borderless product displays." },
+  { niche: "beauty", name: "Dew", slug: "dew", category: "skincare", isPremium: true, description: "Fresh, light and airy with sky-blue accents." },
+  { niche: "beauty", name: "Elixir", slug: "elixir", category: "skincare", isPremium: true, description: "Black and gold luxury for premium skincare lines." },
+  { niche: "beauty", name: "GlowCo", slug: "glowCo", category: "skincare", isPremium: true, description: "High energy: bold fuchsia on black for a brand that wants to stand out." },
+  { niche: "beauty", name: "Ebony", slug: "ebony", category: "skincare", isPremium: true, description: "The dark apothecary: deep charcoal botanical luxury with cream type." },
+  { niche: "beauty", name: "Blush", slug: "blush", category: "skincare", isPremium: true, description: "The glow studio: soft-lit editorial in warm blush and rose-white." },
+  { niche: "beauty", name: "Bare", slug: "bare", category: "skincare", isPremium: true, description: "The minimalist lab: ultra-clean white, stark type and ingredients first." },
   { name: "Harvest", slug: "harvest", category: "produce", isPremium: false, description: "Calm and simple: a clear price list, delivery and your farm story." },
   { name: "Mercato", slug: "mercato", category: "produce", isPremium: true, description: "Modern market board: floating menu, photo bento and category filters." },
   { name: "Terroir", slug: "terroir", category: "produce", isPremium: true, description: "Earthy seed-catalogue look with big condensed type and a harvest ticker." },
