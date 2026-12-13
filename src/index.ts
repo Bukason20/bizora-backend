@@ -86,10 +86,63 @@ async function seedTemplates(strapi: Core.Strapi) {
   }
 }
 
+/**
+ * Permissions the site needs, switched on at startup so a fresh database
+ * (e.g. a new Railway Postgres) works without clicking through
+ * Settings → Users & Permissions. Only adds what's missing; never removes
+ * anything set by hand. Controllers still do their own checks (e.g. project
+ * find hides other people's sites, update needs an admin login).
+ */
+const PERMISSIONS: Record<"public" | "authenticated", string[]> = {
+  public: [
+    "api::template.template.find",
+    "api::template.template.findOne",
+    "api::project.project.find",
+    "api::project.project.create",
+    "api::feedback.feedback.create",
+    "plugin::upload.content-api.upload",
+  ],
+  authenticated: [
+    "api::template.template.find",
+    "api::template.template.findOne",
+    "api::template.template.create",
+    "api::template.template.update",
+    "api::template.template.delete",
+    "api::project.project.find",
+    "api::project.project.findOne",
+    "api::project.project.create",
+    "api::project.project.update",
+    "api::project.project.delete",
+    "api::feedback.feedback.find",
+    "api::feedback.feedback.findOne",
+    "api::feedback.feedback.create",
+    "api::feedback.feedback.delete",
+    "plugin::upload.content-api.upload",
+    "plugin::users-permissions.user.me",
+  ],
+};
+
+async function ensurePermissions(strapi: Core.Strapi) {
+  for (const [type, actions] of Object.entries(PERMISSIONS)) {
+    const role = await strapi.db.query("plugin::users-permissions.role").findOne({ where: { type } });
+    if (!role) continue;
+    const existing = await strapi.db
+      .query("plugin::users-permissions.permission")
+      .findMany({ where: { role: role.id }, select: ["action"] });
+    const have = new Set(existing.map((p: { action: string }) => p.action));
+    for (const action of actions) {
+      if (have.has(action)) continue;
+      await strapi.db.query("plugin::users-permissions.permission").create({ data: { action, role: role.id } });
+      strapi.log.info(`[permissions] ${type}: allowed ${action}`);
+    }
+  }
+}
+
 export default {
   register(/* { strapi }: { strapi: Core.Strapi } */) {},
 
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    await ensurePermissions(strapi);
     await seedTemplates(strapi);
   },
 };
