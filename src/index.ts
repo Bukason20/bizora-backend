@@ -94,6 +94,18 @@ const DESIGNS: { name: string; slug: string; category: string; isPremium: boolea
   { niche: "beauty", name: "Mood", slug: "mood", category: "nails", isPremium: true, description: "Playful pastels: skewed photo strips, mood cards that filter the menu, hearts and inspiration gallery." },
   { niche: "beauty", name: "Tips", slug: "tips", category: "nails", isPremium: true, description: "Chrome and holographic: a 3-step set builder with extras, nail counter and a running estimate." },
   { niche: "beauty", name: "Petal", slug: "petal", category: "nails", isPremium: true, description: "Dreamy blush and blue: giant rounded hero, drifting gallery, soft booking FAQs and sticky-note reviews." },
+  { niche: "education", name: "Cohort", slug: "cohort", category: "academy", isPremium: false, description: "Clean and bright: split hero with feature card, course cards with fees and dates, next-class strip and FAQs." },
+  { niche: "education", name: "Forge", slug: "forge", category: "academy", isPremium: true, description: "Deep green and lime: photo collage with a spinning Enrol badge, category marquee and curriculum that opens per course." },
+  { niche: "education", name: "Prism", slug: "prism", category: "academy", isPremium: true, description: "Teal and orange: highlighted name, floating chips, course tracks you swipe, a class countdown and payment plan picker." },
+  { niche: "education", name: "Nova", slug: "nova", category: "academy", isPremium: true, description: "Dark and bold: arched instructor photos, format tabs (online, physical, hybrid), results rail and an enrol sheet." },
+  { niche: "education", name: "Chalk", slug: "chalk", category: "tutor", isPremium: false, description: "Warm and friendly: tutor portrait hero, subject chips, qualifications card, rates table and open slots." },
+  { niche: "education", name: "Margin", slug: "margin", category: "tutor", isPremium: true, description: "Exercise-book look: ruled paper, red margin, handwritten notes and a lesson builder that fills your WhatsApp message." },
+  { niche: "education", name: "Sunny", slug: "sunny", category: "tutor", isPremium: true, description: "Bright yellow and playful: tilted photo cards, level tabs (Primary, JSS, SSS) and a weekly timetable of open slots." },
+  { niche: "education", name: "Laurel", slug: "laurel", category: "tutor", isPremium: true, description: "Calm sage and terracotta serif: arched portrait, a grade-improvement chart and an elegant rates card." },
+  { niche: "education", name: "Pass", slug: "pass", category: "exams", isPremium: false, description: "Clean blue: hero with a circle frame, exam chips, programme cards, results and simple register steps." },
+  { niche: "education", name: "Score", slug: "score", category: "exams", isPremium: true, description: "Scoreboard dark: big score counters from your results, a registration countdown and a try-a-CBT-question demo." },
+  { niche: "education", name: "Merit", slug: "merit", category: "exams", isPremium: true, description: "Teal and orange campus feel: photo slider, overlapping feature cards and a timetable by class type." },
+  { niche: "education", name: "Summit", slug: "summit", category: "exams", isPremium: true, description: "Soft violet glass: full-photo hero, a syllabus explorer by exam and a register panel with a deadline timer." },
 ];
 
 async function seedTemplates(strapi: Core.Strapi) {
