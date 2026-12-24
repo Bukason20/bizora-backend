@@ -42,7 +42,19 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
     if (!isAdmin && !isSingleSlugQuery((ctx.query as any)?.filters)) {
       return ctx.forbidden('Listing projects is not allowed');
     }
-    return super.find(ctx);
+    const result: any = await super.find(ctx);
+    // Admins get each site's edit token so the dashboard can show the
+    // owner's edit link. It stays hidden from everyone else.
+    if (isAdmin && Array.isArray(result?.data) && result.data.length) {
+      const ids = result.data.map((p: any) => p.documentId).filter(Boolean);
+      const rows: any[] = await strapi.db.query(UID).findMany({
+        where: { documentId: { $in: ids } },
+        select: ['documentId', 'editToken'],
+      });
+      const tokens = new Map(rows.map((r) => [r.documentId, r.editToken]));
+      result.data = result.data.map((p: any) => ({ ...p, editToken: tokens.get(p.documentId) ?? null }));
+    }
+    return result;
   },
 
   async findOne(ctx) {
