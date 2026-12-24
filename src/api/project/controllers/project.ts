@@ -135,8 +135,24 @@ export default factories.createCoreController(UID, ({ strapi }) => ({
       status: 'published',
     });
     if (!doc) return ctx.unauthorized('Invalid edit link');
-    const sanitized = await this.sanitizeOutput(doc, ctx);
-    return this.transformResponse(sanitized);
+    const sanitized = (await this.sanitizeOutput(doc, ctx)) as Record<string, unknown>;
+    // This route has no logged-in user, so the sanitizer drops the template
+    // relation. The edit page needs it, so add the template's public fields back.
+    const t: any = (doc as any).template;
+    const template = t
+      ? {
+          id: t.id,
+          documentId: t.documentId,
+          name: t.name,
+          slug: t.slug,
+          niche: t.niche,
+          category: t.category,
+          description: t.description,
+          tags: t.tags,
+          isPremium: t.isPremium,
+        }
+      : null;
+    return this.transformResponse({ ...sanitized, template });
   },
 
   // PUT /api/project-owner/:slug  { token, data }
