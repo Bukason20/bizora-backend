@@ -3,7 +3,7 @@ import type { Core } from "@strapi/strapi";
 // Designs that must exist in the Template collection. The seed below only
 // CREATES missing ones (matched by slug) and fills isPremium where it's unset,
 // so edits made in the admin panel are never overwritten.
-const DESIGNS: { name: string; slug: string; category: string; isPremium: boolean; description: string; niche?: string }[] = [
+const DESIGNS: { name: string; slug: string; category: string; isPremium: boolean; description: string; niche?: string; refreshDescription?: boolean }[] = [
   // Fashion: wigs
   { niche: "fashion", name: "The Crown", slug: "velour", category: "wigs", isPremium: false, description: "Warm cream editorial: bold serif headline, asymmetric split hero and a clean product grid." },
   { niche: "fashion", name: "The Statement", slug: "noir", category: "wigs", isPremium: true, description: "High-fashion and stark: white page, black uppercase type and tight, bold layouts." },
@@ -28,14 +28,14 @@ const DESIGNS: { name: string; slug: string; category: string; isPremium: boolea
   { niche: "food", name: "Bloom", slug: "bloom", category: "bakery", isPremium: true, description: "The sweet corner: romantic blush and rose tones with rounded, friendly cards." },
   { niche: "food", name: "Knead", slug: "knead", category: "bakery", isPremium: true, description: "Modern and crisp: grotesk type on off-white and a full menu page." },
   // Beauty: skincare
-  { niche: "beauty", name: "Lumiere", slug: "lumiere", category: "skincare", isPremium: false, description: "Minimal white and grey that puts your products front and centre." },
-  { niche: "beauty", name: "Aura", slug: "aura", category: "skincare", isPremium: true, description: "Magazine-style beige layout with best sellers up top and borderless product displays." },
-  { niche: "beauty", name: "Dew", slug: "dew", category: "skincare", isPremium: true, description: "Fresh, light and airy with sky-blue accents." },
-  { niche: "beauty", name: "Elixir", slug: "elixir", category: "skincare", isPremium: true, description: "Black and gold luxury for premium skincare lines." },
-  { niche: "beauty", name: "GlowCo", slug: "glowCo", category: "skincare", isPremium: true, description: "High energy: bold fuchsia on black for a brand that wants to stand out." },
-  { niche: "beauty", name: "Ebony", slug: "ebony", category: "skincare", isPremium: true, description: "The dark apothecary: deep charcoal botanical luxury with cream type." },
-  { niche: "beauty", name: "Blush", slug: "blush", category: "skincare", isPremium: true, description: "The glow studio: soft-lit editorial in warm blush and rose-white." },
-  { niche: "beauty", name: "Bare", slug: "bare", category: "skincare", isPremium: true, description: "The minimalist lab: ultra-clean white, stark type and ingredients first." },
+  { niche: "beauty", name: "Lumiere", slug: "lumiere", category: "skincare", isPremium: false, description: "Soft rose editorial: a dark rounded photo hero, a category ribbon, product cards with quick add and a bestseller spotlight.", refreshDescription: true },
+  { niche: "beauty", name: "Aura", slug: "aura", category: "skincare", isPremium: true, description: "Black and amber luxe: a hero slider with hexagon buttons, a step-by-step order timeline and a full-width product row.", refreshDescription: true },
+  { niche: "beauty", name: "Dew", slug: "dew", category: "skincare", isPremium: true, description: "Loud pink and lime pop: bold capitals, the photo on a lime blob, category cards and a bright banner.", refreshDescription: true },
+  { niche: "beauty", name: "Elixir", slug: "elixir", category: "skincare", isPremium: true, description: "Editorial clinic on cream: tall serif capitals, a bestseller card on the hero and a thin-ruled product grid.", refreshDescription: true },
+  { niche: "beauty", name: "GlowCo", slug: "glowCo", category: "skincare", isPremium: true, description: "Calm and modern: a full photo hero with a fan of product cards, a white story panel and tall category tiles.", refreshDescription: true },
+  { niche: "beauty", name: "Ebony", slug: "ebony", category: "skincare", isPremium: true, description: "Deep cocoa and sand: a portrait in front of a giant wordmark, a category list with photo hover and sand product cards.", refreshDescription: true },
+  { niche: "beauty", name: "Blush", slug: "blush", category: "skincare", isPremium: true, description: "Soft peach and mint spa: a portrait in an arch, folder-tab categories and a black about band with pill photos.", refreshDescription: true },
+  { niche: "beauty", name: "Bare", slug: "bare", category: "skincare", isPremium: true, description: "Clean monochrome studio: a product floating in pulsing rings, mini product cards and numbered sections.", refreshDescription: true },
   { name: "Harvest", slug: "harvest", category: "produce", isPremium: false, description: "Calm and simple: a clear price list, delivery and your farm story." },
   { name: "Mercato", slug: "mercato", category: "produce", isPremium: true, description: "Modern market board: floating menu, photo bento and category filters." },
   { name: "Terroir", slug: "terroir", category: "produce", isPremium: true, description: "Earthy seed-catalogue look with big condensed type and a harvest ticker." },
@@ -123,10 +123,16 @@ async function seedTemplates(strapi: Core.Strapi) {
         if ((existing as { isPremium?: boolean | null }).isPremium == null) {
           await strapi.documents(uid).update({ documentId: existing.documentId, data: { isPremium: t.isPremium } as never, status: "published" });
         }
+        // Redesigned templates: bring the stored description up to date.
+        if (t.refreshDescription && (existing as { description?: string }).description !== t.description) {
+          await strapi.documents(uid).update({ documentId: existing.documentId, data: { description: t.description } as never, status: "published" });
+          strapi.log.info(`[seed] updated description for "${t.slug}"`);
+        }
         continue;
       }
+      const { refreshDescription: _r, ...fields } = t;
       await strapi.documents(uid).create({
-        data: { ...t, niche: t.niche ?? "agribusiness", tags: [t.niche ?? "agribusiness", t.category] } as never,
+        data: { ...fields, niche: t.niche ?? "agribusiness", tags: [t.niche ?? "agribusiness", t.category] } as never,
         status: "published",
       });
       strapi.log.info(`[seed] created template "${t.slug}"`);
